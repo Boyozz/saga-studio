@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>S.A.G.A studio</title>
 <style>
-  :root{--bg:#000;--s:#0b0b0e;--s2:#15151b;--bd:#23232c;--tx:#f4f4f6;--mu:#8e8e98;--ok:#30d158;--er:#ff4d4f;}
+  :root{--bg:#000;--s:#0b0b0e;--s2:#15151b;--bd:#23232c;--tx:#f4f4f6;--mu:#8e8e98;--ok:#30d158;--er:#ff4d4f;--wn:#ffd60a;}
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
   button,input,select{font-family:inherit;color:inherit}
@@ -16,7 +16,7 @@
   .tabs{display:flex;gap:6px;flex-wrap:wrap}
   .tab{background:transparent;border:0;color:var(--mu);padding:7px 13px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer}
   .tab.active{background:#fff;color:#000}
-  .btn{background:var(--s2);border:1px solid var(--bd);padding:8px 13px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn{background:var(--s2);border:1px solid var(--bd);padding:8px 13px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
   .btn-p{background:#fff;color:#000;border-color:#fff}
   main{max-width:1280px;margin:0 auto;padding:22px 18px 60px}
   h1{font-size:24px;font-weight:800}
@@ -56,6 +56,7 @@
   .tbox{margin-top:12px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
   .tbox iframe{width:100%;height:100%;border:0}
   .empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--mu);background:var(--s);border:1px dashed var(--bd);border-radius:12px}
+  .warn{font-size:12px;color:var(--wn);background:rgba(255,214,10,.08);border:1px solid rgba(255,214,10,.25);padding:8px 10px;border-radius:8px}
   .hidden{display:none!important}
 </style>
 </head>
@@ -140,15 +141,16 @@
 
 <script>
 (function () {
-  var STORE_KEY = "saga_v6";
+  var STORE_KEY = "saga_v7";
   var DEF_KEY = "50075cb96e1e45c8958d1238b11d29d7";
   var PLATS = {
-    netflix: { n: "Netflix", c: "#e50914", p: 259.99, u: "https://www.netflix.com/tr/", id: 8 },
-    disney:  { n: "Disney+", c: "#113ccf", p: 249.90, u: "https://www.disneyplus.com/tr-tr", id: 337 },
-    prime:   { n: "Prime Video", c: "#00a8e1", p: 69.90, u: "https://www.primevideo.com/", id: 119 },
-    max:     { n: "HBO Max", c: "#7b2cbf", p: 199.90, u: "https://www.max.com/", id: 1899 },
-    tabii:   { n: "tabii", c: "#00d285", p: 99.00, u: "https://www.tabii.com/", id: null }
+    netflix: { n: "Netflix", c: "#e50914", p: 259.99, site: "netflix.com/tr/title", id: 8 },
+    disney:  { n: "Disney+", c: "#113ccf", p: 249.90, site: "disneyplus.com", id: 337 },
+    prime:   { n: "Prime Video", c: "#00a8e1", p: 69.90, site: "primevideo.com/detail", id: 119 },
+    max:     { n: "HBO Max", c: "#7b2cbf", p: 199.90, site: "max.com", id: 1899 },
+    tabii:   { n: "tabii", c: "#00d285", p: 99.00, site: "tabii.com", id: null }
   };
+  var ID_TO_PLAT = { 8: "netflix", 337: "disney", 119: "prime", 1899: "max" };
 
   var st = {
     tab: "explore", genre: "Tümü", sort: "pop",
@@ -210,8 +212,8 @@
     }).join("");
     var list = filtered();
     document.getElementById("expSub").textContent = st.sres !== null
-      ? ("Canlı arama: " + list.length + " sonuç")
-      : ("Aktif üyeliklerden " + list.length + " benzersiz içerik (ortak filmler tek kartta birleşik).");
+      ? ("Canlı arama: " + list.length + " sonuç (gerçek TR platformu karta tıklayınca doğrulanır).")
+      : ("Aktif üyeliklerden " + list.length + " benzersiz içerik.");
     document.getElementById("expGrid").innerHTML = list.length ? list.map(card).join("") : '<div class="empty">' + (busy ? 'Yükleniyor...' : 'İçerik bulunamadı.') + '</div>';
     var all = st.cat.concat(st.sres || []);
     var wl = all.filter(function (i) { return st.wl.indexOf(i.id) >= 0; });
@@ -238,34 +240,61 @@
     });
   }
 
+  function buildPlatformButtons(it, realKeys, watchLink) {
+    var html = "";
+    var activeKeys = realKeys.filter(function (k) { return PLATS[k]; });
+    if (activeKeys.length) {
+      html += activeKeys.map(function (k) {
+        var p = PLATS[k];
+        var direct = "https://www.google.com/search?btnI=1&q=" + encodeURIComponent("site:" + p.site + " " + it.t);
+        return '<a class="btn btn-p" style="border-color:' + p.c + '" target="_blank" rel="noopener" href="' + direct + '">' + p.n + '\'da Direkt Aç →</a>';
+      }).join("");
+    } else {
+      html += '<div class="warn" style="width:100%;">Bu yapım şu an Türkiye\'deki Netflix, Disney+, Prime Video veya HBO Max abonelik kütüphanesinde görünmüyor.</div>';
+    }
+    if (watchLink) {
+      html += '<a class="btn" target="_blank" rel="noopener" href="' + esc(watchLink) + '">Resmi TR İzleme Sayfası (TMDB) →</a>';
+    }
+    return html;
+  }
+
   function openDet(id) {
     var it = st.cat.concat(st.sres || []).find(function (x) { return x.id === id; });
     if (!it) return;
-    var q = encodeURIComponent(it.t);
-    var LINKS = {
-      netflix: "https://www.netflix.com/search?q=" + q,
-      disney:  "https://www.disneyplus.com/search?q=" + q,
-      prime:   "https://www.primevideo.com/search/ref=atv_nb_sr?phrase=" + q,
-      max:     "https://www.max.com/search?q=" + q,
-      tabii:   "https://www.tabii.com/tr/search?q=" + q
-    };
-    var btns = (it.ps || []).map(function (k) {
-      var p = PLATS[k] || { n: "TMDB", u: "https://www.themoviedb.org/search?query=" + q };
-      var targetUrl = LINKS[k] || p.u;
-      return '<a class="btn btn-p" target="_blank" rel="noopener" href="' + targetUrl + '">' + p.n + '\'da İzle →</a>';
-    }).join("");
     document.getElementById("detBody").innerHTML =
       '<div class="mgrid"><div>' + poster(it) + '</div><div style="display:flex;flex-direction:column;gap:10px;">' +
       '<h2>' + esc(it.t) + '</h2><div style="color:var(--mu);font-size:13px;">' + it.g + ' · ' + it.y + ' · ★ ' + Number(it.r || 0).toFixed(1) + '</div>' +
       '<p style="font-size:14px;line-height:1.5;color:#d4d4dc;">' + esc(it.o) + '</p>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + btns + '<button class="btn" id="trBtn">▶ Fragman</button></div>' +
+      '<div id="detBtns" style="display:flex;gap:8px;flex-wrap:wrap;"><span class="sub">Türkiye platformları doğrulanıyor...</span></div>' +
+      '<div><button class="btn" id="trBtn">▶ Fragman</button></div>' +
       '<div id="trWrap"></div></div></div>';
     document.getElementById("detModal").classList.add("open");
+
     document.getElementById("trBtn").onclick = function () {
       var w = document.getElementById("trWrap");
       if (w.innerHTML) { w.innerHTML = ""; return; }
       w.innerHTML = '<div class="tbox"><iframe allowfullscreen src="https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent(it.t + " official trailer") + '"></iframe></div>';
     };
+
+    var tp = it.tp || (it.g === "Dizi" ? "tv" : "movie");
+    var mid = it.mid;
+    fetch("https://api.themoviedb.org/3/" + tp + "/" + mid + "/watch/providers?api_key=" + encodeURIComponent(st.key))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var tr = (d.results && d.results.TR) ? d.results.TR : null;
+        var flat = (tr && tr.flatrate) ? tr.flatrate : [];
+        var realKeys = [];
+        flat.forEach(function (pr) {
+          var k = ID_TO_PLAT[pr.provider_id];
+          if (k && realKeys.indexOf(k) < 0) realKeys.push(k);
+        });
+        var box = document.getElementById("detBtns");
+        if (box) box.innerHTML = buildPlatformButtons(it, realKeys, tr ? tr.link : "");
+      })
+      .catch(function () {
+        var box = document.getElementById("detBtns");
+        if (box) box.innerHTML = buildPlatformButtons(it, it.ps || [], "");
+      });
   }
 
   function fetchBatch(start, count, append) {
@@ -280,12 +309,12 @@
       tgs.forEach(function (k) {
         ["movie", "tv"].forEach(function (tp) {
           var u = "https://api.themoviedb.org/3/discover/" + tp + "?api_key=" + encodeURIComponent(st.key) +
-            "&language=tr-TR&sort_by=popularity.desc&watch_region=TR&page=" + p + "&with_watch_providers=" + PLATS[k].id;
+            "&language=tr-TR&sort_by=popularity.desc&watch_region=TR&with_watch_monetization_types=flatrate&page=" + p + "&with_watch_providers=" + PLATS[k].id;
           ps.push(fetch(u).then(function (r) { return r.json(); }).then(function (d) {
             return (d.results || []).filter(function (m) { return m.poster_path; }).map(function (m) {
               var tv = tp === "tv", dt = tv ? m.first_air_date : m.release_date;
               return {
-                id: "t_" + tp + "_" + m.id, t: (tv ? m.name : m.title) || "Adsız",
+                id: "t_" + tp + "_" + m.id, mid: m.id, tp: tp, t: (tv ? m.name : m.title) || "Adsız",
                 y: dt ? Number(dt.slice(0, 4)) : 2026, r: m.vote_average || 0,
                 g: tv ? "Dizi" : "Film", ps: [k], o: m.overview || "Özet henüz eklenmemiş.",
                 img: "https://image.tmdb.org/t/p/w500" + m.poster_path
@@ -322,9 +351,9 @@
         st.sres = (d.results || []).filter(function (m) { return (m.media_type === "movie" || m.media_type === "tv") && m.poster_path; }).map(function (m) {
           var tv = m.media_type === "tv", dt = tv ? m.first_air_date : m.release_date;
           return {
-            id: "s_" + m.media_type + "_" + m.id, t: (tv ? m.name : m.title) || "Adsız",
+            id: "s_" + m.media_type + "_" + m.id, mid: m.id, tp: m.media_type, t: (tv ? m.name : m.title) || "Adsız",
             y: dt ? Number(dt.slice(0, 4)) : 2026, r: m.vote_average || 0,
-            g: tv ? "Dizi" : "Film", ps: ["netflix"], o: m.overview || "Özet yok.",
+            g: tv ? "Dizi" : "Film", ps: [], o: m.overview || "Özet yok.",
             img: "https://image.tmdb.org/t/p/w500" + m.poster_path
           };
         });
