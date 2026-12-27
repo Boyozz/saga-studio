@@ -1,123 +1,366 @@
-}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>S.A.G.A studio</title>
+<style>
+  :root {
+    --bg:#000; --s:#0a0a0c; --s2:#141419; --bd:#22222a;
+    --tx:#f4f4f6; --mu:#8e8e98; --ok:#30d158; --er:#ff4d4f; --wn:#ffd60a;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--tx); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; min-height:100vh; }
+  button, input, select { font-family:inherit; color:inherit; }
+  a { color:inherit; text-decoration:none; }
+  header { position:sticky; top:0; z-index:40; background:rgba(0,0,0,.9); backdrop-filter:blur(10px); border-bottom:1px solid var(--bd); }
+  .nav { max-width:1280px; margin:0 auto; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .brand { font-weight:800; letter-spacing:.08em; font-size:16px; cursor:pointer; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+  .tab { background:transparent; border:0; color:var(--mu); padding:7px 13px; border-radius:99px; font-size:13px; font-weight:600; cursor:pointer; }
+  .tab.active { background:#fff; color:#000; }
+  .btn { background:var(--s2); border:1px solid var(--bd); padding:8px 13px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; }
+  .btn-p { background:#fff; color:#000; border-color:#fff; }
+  main { max-width:1280px; margin:0 auto; padding:22px 18px 60px; }
+  h1 { font-size:24px; font-weight:800; }
+  .sub { color:var(--mu); font-size:13px; margin:4px 0 16px; }
+  .bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .inp, .sel { background:var(--s); border:1px solid var(--bd); border-radius:10px; padding:10px 12px; font-size:14px; outline:none; }
+  .inp { flex:1; min-width:200px; }
+  .chips { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+  .chip { background:var(--s); border:1px solid var(--bd); color:var(--mu); padding:6px 12px; border-radius:99px; font-size:12px; font-weight:600; cursor:pointer; }
+  .chip.active { background:#fff; color:#000; border-color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:16px; }
+  .card { background:var(--s); border:1px solid var(--bd); border-radius:13px; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; transition:.15s; }
+  .card:hover { transform:translateY(-3px); border-color:#444452; }
+  .poster { position:relative; aspect-ratio:2/3; background:#111; overflow:hidden; }
+  .poster img { width:100%; height:100%; object-fit:cover; display:block; }
+  .ptop { position:absolute; top:8px; left:8px; right:8px; display:flex; justify-content:space-between; align-items:flex-start; gap:4px; }
+  .pbadges { display:flex; flex-wrap:wrap; gap:3px; }
+  .badge { font-size:10px; font-weight:700; padding:3px 6px; border-radius:5px; background:rgba(0,0,0,.8); border:1px solid rgba(255,255,255,.18); white-space:nowrap; }
+  .cbody { padding:10px 12px; display:flex; flex-direction:column; gap:5px; flex:1; }
+  .ctitle { font-size:14px; font-weight:700; }
+  .cmeta { font-size:12px; color:var(--mu); display:flex; justify-content:space-between; }
+  .cact { display:flex; gap:5px; margin-top:auto; padding-top:6px; }
+  .cact .btn { flex:1; padding:5px 6px; font-size:11px; text-align:center; }
+  .sgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; margin-bottom:20px; }
+  .scard { background:var(--s); border:1px solid var(--bd); border-radius:13px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .stop { display:flex; justify-content:space-between; align-items:center; font-weight:800; }
+  .sprice { font-size:20px; font-weight:800; }
+  .sum { background:var(--s); border:1px solid var(--bd); border-radius:13px; padding:16px 20px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; }
+  .sum b { font-size:22px; display:block; }
+  .sum span { font-size:12px; color:var(--mu); }
+  .modal-bg { position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.86); display:none; align-items:center; justify-content:center; padding:16px; }
+  .modal-bg.open { display:flex; }
+  .modal { background:#09090b; border:1px solid #2b2b36; border-radius:16px; max-width:740px; width:100%; max-height:90vh; overflow-y:auto; padding:22px; position:relative; }
+  .mclose { position:absolute; top:12px; right:12px; background:#18181f; border:1px solid var(--bd); width:32px; height:32px; border-radius:99px; cursor:pointer; }
+  .mgrid { display:grid; grid-template-columns:190px 1fr; gap:18px; }
+  @media(max-width:600px){ .mgrid{ grid-template-columns:1fr; } }
+  .tbox { margin-top:12px; aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:#000; }
+  .tbox iframe { width:100%; height:100%; border:0; }
+  .empty { grid-column:1/-1; text-align:center; padding:40px; color:var(--mu); background:var(--s); border:1px dashed var(--bd); border-radius:12px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
 
-  function liveSearchTMDB(q) {
-    if (!q) { state.searchResults = null; renderExplore(); return; }
-    var key = state.tmdbKey || DEFAULT_KEY;
-    fetch("https://api.themoviedb.org/3/search/multi?api_key=" + encodeURIComponent(key) + "&language=tr-TR&query=" + encodeURIComponent(q))
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
-        state.searchResults = (data.results || []).filter(function (m) {
-          return (m.media_type === "movie" || m.media_type === "tv") && m.poster_path;
-        }).map(function (m) {
-          var isTv = m.media_type === "tv";
-          var d = isTv ? m.first_air_date : m.release_date;
+<header>
+  <div class="nav">
+    <div class="brand" id="homeBtn">S.A.G.A studio</div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-t="explore">Keşfet</button>
+      <button class="tab" data-t="watchlist">Listem</button>
+      <button class="tab" data-t="watched">İzledim</button>
+      <button class="tab" data-t="subs">Abonelikler</button>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" id="rndBtn">🎲 Öner</button>
+      <button class="btn btn-p" id="apiBtn">API</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="sec-explore">
+    <h1>Keşfet</h1>
+    <p class="sub" id="expSub">Aktif üyeliklerin tekilleştirilmiş arşivi yükleniyor...</p>
+    <div class="bar">
+      <input class="inp" id="searchInp" placeholder="Tüm dünyada film veya dizi ara..." />
+      <select class="sel" id="sortSel">
+        <option value="pop">Popülerlik</option>
+        <option value="rate">Puan</option>
+        <option value="year">Yıl</option>
+        <option value="title">A-Z</option>
+      </select>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="expGrid"></div>
+    <div style="text-align:center;margin-top:24px;">
+      <button class="btn btn-p" id="moreBtn" style="padding:11px 26px;">+ Daha Fazla Yükle</button>
+    </div>
+  </section>
+
+  <section id="sec-watchlist" class="hidden">
+    <h1>İzleme Listem</h1>
+    <p class="sub">Daha sonra izlemek için kaydettiklerin.</p>
+    <div class="grid" id="wlGrid"></div>
+  </section>
+
+  <section id="sec-watched" class="hidden">
+    <h1>İzlediklerim</h1>
+    <p class="sub">Tamamladığın yapımlar.</p>
+    <div class="grid" id="wdGrid"></div>
+  </section>
+
+  <section id="sec-subs" class="hidden">
+    <h1>Abonelikler</h1>
+    <p class="sub">Açık bıraktığın platformlar Keşfet'te görünür.</p>
+    <div class="sgrid" id="subsGrid"></div>
+    <div class="sum">
+      <div><span>Aylık</span><b id="sumM">0 TL</b></div>
+      <div><span>Yıllık</span><b id="sumY">0 TL</b></div>
+      <div><span>Aktif</span><b id="sumC">0</b></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-bg" id="detModal">
+  <div class="modal">
+    <button class="mclose" id="detClose">✕</button>
+    <div id="detBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="apiModal">
+  <div class="modal" style="max-width:460px;">
+    <button class="mclose" id="apiClose">✕</button>
+    <h2 style="margin-bottom:8px;">TMDB API</h2>
+    <input class="inp" id="keyInp" style="width:100%;margin-bottom:12px;" placeholder="TMDB v3 API Anahtarı" />
+    <button class="btn btn-p" id="syncBtn">Kaydet ve Yenile</button>
+    <div class="sub" id="apiMsg"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY_STORE = "saga_v4";
+  var DEF_KEY = "50075cb96e1e45c8958d1238b11d29d7";
+  var PLATS = {
+    netflix: { n:"Netflix", c:"#e50914", p:259.99, u:"https://www.netflix.com/tr/", id:8 },
+    disney:  { n:"Disney+", c:"#113ccf", p:249.90, u:"https://www.disneyplus.com/tr-tr", id:337 },
+    prime:   { n:"Prime Video", c:"#00a8e1", p:69.90, u:"https://www.primevideo.com/", id:119 },
+    max:     { n:"HBO Max", c:"#7b2cbf", p:199.90, u:"https://www.max.com/", id:1899 },
+    tabii:   { n:"tabii", c:"#00d285", p:99.00, u:"https://www.tabii.com/", id:null }
+  };
+  var st = {
+    tab:"explore", genre:"Tümü", sort:"pop",
+    subs:{ netflix:true, disney:true, prime:true, max:true, tabii:true },
+    wl:[], wd:[], key:DEF_KEY, cat:[], sres:null
+  };
+  var page = 0, busy = false, timer = null;
+
+  function load(){
+    try {
+      var r = JSON.parse(localStorage.getItem(KEY_STORE) || "null");
+      if(r){ st.subs=r.subs||st.subs; st.wl=r.wl||[]; st.wd=r.wd||[]; st.key=r.key||DEF_KEY; }
+    } catch(e){}
+  }
+  function save(){
+    try { localStorage.setItem(KEY_STORE, JSON.stringify({subs:st.subs,wl:st.wl,wd:st.wd,key:st.key})); } catch(e){}
+  }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function tog(a,id){ var i=a.indexOf(id); if(i<0)a.push(id); else a.splice(i,1); }
+
+  function poster(it){
+    var b = (it.ps||[]).map(function(k){
+      var p = PLATS[k] || {n:"TMDB",c:"#555"};
+      return '<span class="badge" style="border-color:'+p.c+'">'+esc(p.n)+'</span>';
+    }).join("");
+    return '<div class="poster"><img loading="lazy" src="'+esc(it.img)+'" alt="'+esc(it.t)+'"/>' +
+      '<div class="ptop"><div class="pbadges">'+b+'</div><span class="badge">★ '+Number(it.r||0).toFixed(1)+'</span></div></div>';
+  }
+
+  function card(it){
+    var inL = st.wl.indexOf(it.id)>=0, inD = st.wd.indexOf(it.id)>=0;
+    return '<div class="card" data-open="'+esc(it.id)+'">'+poster(it)+
+      '<div class="cbody"><div class="ctitle">'+esc(it.t)+'</div>'+
+      '<div class="cmeta"><span>'+esc(it.g)+'</span><span>'+esc(it.y)+'</span></div>'+
+      '<div class="cact">'+
+        '<button class="btn '+(inL?'btn-p':'')+'" data-wl="'+esc(it.id)+'">'+(inL?'✓ Listede':'+ Listem')+'</button>'+
+        '<button class="btn '+(inD?'btn-p':'')+'" data-wd="'+esc(it.id)+'">'+(inD?'✓ İzlendi':'İzledim')+'</button>'+
+      '</div></div></div>';
+  }
+
+  function filtered(){
+    var src = st.sres !== null ? st.sres : st.cat;
+    var arr = src.filter(function(i){
+      if(st.sres===null && !(i.ps||[]).some(function(k){return st.subs[k];})) return false;
+      if(st.genre!=="Tümü" && i.g!==st.genre) return false;
+      return true;
+    });
+    if(st.sort==="rate") arr.sort(function(a,b){return b.r-a.r;});
+    else if(st.sort==="year") arr.sort(function(a,b){return b.y-a.y;});
+    else if(st.sort==="title") arr.sort(function(a,b){return a.t.localeCompare(b.t,"tr");});
+    return arr;
+  }
+
+  function render(){
+    document.getElementById("chips").innerHTML = ["Tümü","Film","Dizi"].map(function(g){
+      return '<button class="chip '+(st.genre===g?'active':'')+'" data-g="'+g+'">'+g+'</button>';
+    }).join("");
+    var list = filtered();
+    document.getElementById("expSub").textContent = st.sres!==null
+      ? ("Canlı arama: "+list.length+" sonuç")
+      : ("Aktif üyeliklerden "+list.length+" benzersiz içerik (ortak filmler tek kartta birleşik).");
+    document.getElementById("expGrid").innerHTML = list.length ? list.map(card).join("") : '<div class="empty">'+(busy?'Yükleniyor...':'İçerik bulunamadı.')+'</div>';
+    var all = st.cat.concat(st.sres||[]);
+    var wl = all.filter(function(i){return st.wl.indexOf(i.id)>=0;});
+    var wd = all.filter(function(i){return st.wd.indexOf(i.id)>=0;});
+    document.getElementById("wlGrid").innerHTML = wl.length ? wl.map(card).join("") : '<div class="empty">Listen boş.</div>';
+    document.getElementById("wdGrid").innerHTML = wd.length ? wd.map(card).join("") : '<div class="empty">Henüz izlediğin yok.</div>';
+    var m=0, c=0;
+    document.getElementById("subsGrid").innerHTML = Object.keys(PLATS).map(function(k){
+      var p=PLATS[k], on=!!st.subs[k]; if(on){m+=p.p;c++;}
+      return '<div class="scard" style="border-color:'+(on?p.c:'var(--bd)')+'">'+
+        '<div class="stop"><span>'+p.n+'</span><input type="checkbox" data-sub="'+k+'" '+(on?'checked':'')+' style="width:18px;height:18px;cursor:pointer;"/></div>'+
+        '<div class="sprice">'+p.p.toFixed(2).replace(".",",")+' TL/ay</div></div>';
+    }).join("");
+    document.getElementById("sumM").textContent = m.toFixed(2).replace(".",",")+" TL";
+    document.getElementById("sumY").textContent = (m*12).toFixed(2).replace(".",",")+" TL";
+    document.getElementById("sumC").textContent = String(c);
+  }
+
+  function setTab(t){
+    st.tab=t;
+    document.querySelectorAll(".tab").forEach(function(b){ b.classList.toggle("active", b.dataset.t===t); });
+    ["explore","watchlist","watched","subs"].forEach(function(s){
+      document.getElementById("sec-"+s).classList.toggle("hidden", s!==t);
+    });
+  }
+
+  function openDet(id){
+    var it = st.cat.concat(st.sres||[]).find(function(x){return x.id===id;});
+    if(!it) return;
+    var btns = (it.ps||[]).map(function(k){
+      var p = PLATS[k] || {n:"TMDB",u:"https://www.themoviedb.org/"};
+      return '<a class="btn btn-p" target="_blank" rel="noopener" href="'+p.u+'">'+p.n+'\'da İzle →</a>';
+    }).join("");
+    document.getElementById("detBody").innerHTML =
+      '<div class="mgrid"><div>'+poster(it)+'</div><div style="display:flex;flex-direction:column;gap:10px;">'+
+      '<h2>'+esc(it.t)+'</h2><div style="color:var(--mu);font-size:13px;">'+it.g+' · '+it.y+' · ★ '+Number(it.r||0).toFixed(1)+'</div>'+
+      '<p style="font-size:14px;line-height:1.5;color:#d4d4dc;">'+esc(it.o)+'</p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">'+btns+'<button class="btn" id="trBtn">▶ Fragman</button></div>'+
+      '<div id="trWrap"></div></div></div>';
+    document.getElementById("detModal").classList.add("open");
+    document.getElementById("trBtn").onclick = function(){
+      var w=document.getElementById("trWrap");
+      if(w.innerHTML){w.innerHTML="";return;}
+      w.innerHTML='<div class="tbox"><iframe allowfullscreen src="https://www.youtube.com/embed?listType=search&list='+encodeURIComponent(it.t+" official trailer")+'"></iframe></div>';
+    };
+  }
+
+  function fetchBatch(start, count, append){
+    if(busy) return;
+    var tgs = Object.keys(PLATS).filter(function(k){return st.subs[k] && PLATS[k].id;});
+    if(!tgs.length) return;
+    busy = true;
+    var mb = document.getElementById("moreBtn");
+    mb.disabled = true; mb.textContent = "Yükleniyor...";
+    var ps = [];
+    for(var p=start; p<start+count; p++){
+      tgs.forEach(function(k){
+        ["movie","tv"].forEach(function(tp){
+          var u = "https://api.themoviedb.org/3/discover/"+tp+"?api_key="+encodeURIComponent(st.key)+
+            "&language=tr-TR&sort_by=popularity.desc&watch_region=TR&page="+p+"&with_watch_providers="+PLATS[k].id;
+          ps.push(fetch(u).then(function(r){return r.json();}).then(function(d){
+            return (d.results||[]).filter(function(m){return m.poster_path;}).map(function(m){
+              var tv = tp==="tv", dt = tv?m.first_air_date:m.release_date;
+              return {
+                id:"t_"+tp+"_"+m.id, t:(tv?m.name:m.title)||"Adsız",
+                y:dt?Number(dt.slice(0,4)):2026, r:m.vote_average||0,
+                g:tv?"Dizi":"Film", ps:[k], o:m.overview||"Özet henüz eklenmemiş.",
+                img:"https://image.tmdb.org/t/p/w500"+m.poster_path
+              };
+            });
+          }));
+        });
+      });
+    }
+    Promise.all(ps).then(function(chunks){
+      var list = append ? st.cat.slice() : [], map = {};
+      list.forEach(function(x){ map[x.id]=x; });
+      chunks.forEach(function(c){
+        c.forEach(function(it){
+          if(map[it.id]){
+            it.ps.forEach(function(k){ if(map[it.id].ps.indexOf(k)<0) map[it.id].ps.push(k); });
+          } else { map[it.id]=it; list.push(it); }
+        });
+      });
+      st.cat=list; page=start+count-1; busy=false; render();
+      mb.disabled=false; mb.textContent="+ Daha Fazla Yükle ("+st.cat.length+")";
+      document.getElementById("apiMsg").textContent = "Yüklendi: "+st.cat.length+" benzersiz içerik.";
+    }).catch(function(e){
+      busy=false; mb.disabled=false; mb.textContent="+ Daha Fazla Yükle";
+      document.getElementById("apiMsg").textContent = "Hata: "+e.message;
+    });
+  }
+
+  function searchAll(q){
+    if(!q){ st.sres=null; render(); return; }
+    fetch("https://api.themoviedb.org/3/search/multi?api_key="+encodeURIComponent(st.key)+"&language=tr-TR&query="+encodeURIComponent(q))
+      .then(function(r){return r.json();})
+      .then(function(d){
+        st.sres = (d.results||[]).filter(function(m){return (m.media_type==="movie"||m.media_type==="tv")&&m.poster_path;}).map(function(m){
+          var tv=m.media_type==="tv", dt=tv?m.first_air_date:m.release_date;
           return {
-            id: "search_" + m.media_type + "_" + m.id,
-            title: (isTv ? (m.name || m.original_name) : (m.title || m.original_title)) || "Adsız",
-            year: d ? Number(d.slice(0, 4)) : 2026,
-            rating: m.vote_average || 0,
-            genre: isTv ? "Dizi" : "Film",
-            gClass: isTv ? "g-drama" : "g-scifi",
-            platforms: ["netflix"],
-            overview: m.overview || "Türkçe özet henüz eklenmemiş.",
-            posterUrl: "https://image.tmdb.org/t/p/w500" + m.poster_path
+            id:"s_"+m.media_type+"_"+m.id, t:(tv?m.name:m.title)||"Adsız",
+            y:dt?Number(dt.slice(0,4)):2026, r:m.vote_average||0,
+            g:tv?"Dizi":"Film", ps:["netflix"], o:m.overview||"Özet yok.",
+            img:"https://image.tmdb.org/t/p/w500"+m.poster_path
           };
         });
-        renderExplore();
-      }).catch(function () {});
+        render();
+      }).catch(function(){});
   }
 
-  function initPlayer() {
-    var input = document.getElementById("videoFileInput");
-    var drop = document.getElementById("playerDrop");
-    var wrap = document.getElementById("playerWrap");
-    var video = document.getElementById("localVideo");
-    var badge = document.getElementById("videoResBadge");
-    var nameText = document.getElementById("videoNameText");
-    var currentUrl = null;
-    function loadFile(file) {
-      if (!file) return;
-      if (currentUrl) URL.revokeObjectURL(currentUrl);
-      currentUrl = URL.createObjectURL(file);
-      video.src = currentUrl; nameText.textContent = file.name;
-      drop.classList.add("hidden"); wrap.classList.remove("hidden");
-      video.onloadedmetadata = function () {
-        var w = video.videoWidth, h = video.videoHeight;
-        badge.textContent = (w >= 3840 ? "4K UHD" : w >= 2560 ? "2K QHD" : w >= 1920 ? "1080p Full HD" : "HD/SD") + " · " + w + "×" + h;
-      };
-    }
-    drop.onclick = function () { input.click(); };
-    document.getElementById("changeVideoBtn").onclick = function () { input.click(); };
-    document.getElementById("closeVideoBtn").onclick = function () {
-      video.pause(); if (currentUrl) URL.revokeObjectURL(currentUrl); video.src = "";
-      wrap.classList.add("hidden"); drop.classList.remove("hidden");
-    };
-    input.onchange = function () { if (this.files && this.files[0]) loadFile(this.files[0]); };
-    document.getElementById("speedSelect").onchange = function () { video.playbackRate = Number(this.value) || 1; };
-    drop.ondragover = function (e) { e.preventDefault(); drop.classList.add("drag"); };
-    drop.ondragleave = function () { drop.classList.remove("drag"); };
-    drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove("drag"); if (e.dataTransfer && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); };
-  }
+  document.addEventListener("DOMContentLoaded", function(){
+    load();
+    document.getElementById("keyInp").value = st.key;
+    render();
+    fetchBatch(1, 3, false);
 
-  document.addEventListener("DOMContentLoaded", function () {
-    loadState();
-    document.getElementById("tmdbKeyInput").value = state.tmdbKey || DEFAULT_KEY;
-    renderAll();
-    initPlayer();
-    fetchTMDBBatch(1, 3, false);
-
-    document.getElementById("brandHome").onclick = function () { switchTab("explore"); };
-    document.getElementById("navTabs").onclick = function (e) {
-      var btn = e.target.closest(".tab-btn");
-      if (btn) switchTab(btn.getAttribute("data-tab"));
+    document.getElementById("homeBtn").onclick = function(){ setTab("explore"); };
+    document.getElementById("tabs").onclick = function(e){
+      var b=e.target.closest(".tab"); if(b) setTab(b.dataset.t);
     };
-    document.getElementById("searchInput").oninput = function () {
-      var q = this.value.trim();
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(function () { liveSearchTMDB(q); }, 350);
+    document.getElementById("chips").onclick = function(e){
+      var c=e.target.closest(".chip"); if(c){ st.genre=c.dataset.g; render(); }
     };
-    document.getElementById("sortSelect").onchange = function () { state.sort = this.value; renderExplore(); };
-    document.getElementById("genreChips").onclick = function (e) {
-      var chip = e.target.closest(".chip");
-      if (chip) { state.genre = chip.getAttribute("data-genre"); renderExplore(); }
+    document.getElementById("sortSel").onchange = function(){ st.sort=this.value; render(); };
+    document.getElementById("searchInp").oninput = function(){
+      var q=this.value.trim(); clearTimeout(timer);
+      timer=setTimeout(function(){ searchAll(q); }, 350);
     };
-    document.getElementById("loadMoreBtn").onclick = function () { fetchTMDBBatch(tmdbPage + 1, 3, true); };
-
-    window.addEventListener("scroll", function () {
-      if (state.tab !== "explore" || state.searchResults !== null || isFetchingMore) return;
-      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 700) {
-        fetchTMDBBatch(tmdbPage + 1, 2, true);
-      }
+    document.getElementById("moreBtn").onclick = function(){ fetchBatch(page+1, 3, true); };
+    window.addEventListener("scroll", function(){
+      if(st.tab!=="explore" || st.sres!==null || busy) return;
+      if(window.innerHeight + window.scrollY >= document.body.offsetHeight - 700) fetchBatch(page+1, 2, true);
     });
-
-    document.body.addEventListener("click", function (e) {
-      var wl = e.target.closest("[data-wl]");
-      if (wl) { e.stopPropagation(); toggleArray(state.watchlist, wl.getAttribute("data-wl")); saveState(); renderAll(); return; }
-      var wd = e.target.closest("[data-wd]");
-      if (wd) { e.stopPropagation(); toggleArray(state.watched, wd.getAttribute("data-wd")); saveState(); renderAll(); return; }
-      var rem = e.target.closest("[data-rem]");
-      if (rem) { e.stopPropagation(); toggleArray(state.reminders, rem.getAttribute("data-rem")); saveState(); renderAll(); return; }
-      var open = e.target.closest("[data-open]");
-      if (open) openDetail(open.getAttribute("data-open"));
+    document.body.addEventListener("click", function(e){
+      var wl=e.target.closest("[data-wl]"); if(wl){ e.stopPropagation(); tog(st.wl,wl.dataset.wl); save(); render(); return; }
+      var wd=e.target.closest("[data-wd]"); if(wd){ e.stopPropagation(); tog(st.wd,wd.dataset.wd); save(); render(); return; }
+      var op=e.target.closest("[data-open]"); if(op) openDet(op.dataset.open);
     });
-
-    document.getElementById("subsGrid").onchange = function (e) {
-      var sub = e.target.getAttribute("data-sub");
-      if (sub) { state.subs[sub] = e.target.checked; saveState(); renderAll(); }
+    document.getElementById("subsGrid").onchange = function(e){
+      var k=e.target.dataset.sub; if(k){ st.subs[k]=e.target.checked; save(); render(); }
     };
-
-    document.getElementById("randomBtn").onclick = function () {
-      var pool = getFilteredExplore();
-      if (!pool.length) return;
-      openDetail(pool[Math.floor(Math.random() * pool.length)].id);
+    document.getElementById("rndBtn").onclick = function(){
+      var pool=filtered(); if(pool.length) openDet(pool[Math.floor(Math.random()*pool.length)].id);
     };
-
-    document.getElementById("detailClose").onclick = closeDetail;
-    document.getElementById("detailModal").onclick = function (e) { if (e.target === this) closeDetail(); };
-    document.getElementById("apiBtn").onclick = function () { document.getElementById("apiModal").classList.add("open"); };
-    document.getElementById("apiClose").onclick = function () { document.getElementById("apiModal").classList.remove("open"); };
-    document.getElementById("apiModal").onclick = function (e) { if (e.target === this) this.classList.remove("open"); };
-    document.getElementById("syncBtn").onclick = function () { tmdbPage = 0; fetchTMDBBatch(1, 3, false); };
+    document.getElementById("detClose").onclick = function(){ document.getElementById("detModal").classList.remove("open"); document.getElementById("detBody").innerHTML=""; };
+    document.getElementById("apiBtn").onclick = function(){ document.getElementById("apiModal").classList.add("open"); };
+    document.getElementById("apiClose").onclick = function(){ document.getElementById("apiModal").classList.remove("open"); };
+    document.getElementById("syncBtn").onclick = function(){ st.key=document.getElementById("keyInp").value.trim()||DEF_KEY; save(); page=0; fetchBatch(1,3,false); };
   });
 })();
 </script>
