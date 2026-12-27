@@ -140,7 +140,7 @@
 
 <script>
 (function () {
-  var STORE_KEY = "saga_v5";
+  var STORE_KEY = "saga_v6";
   var DEF_KEY = "50075cb96e1e45c8958d1238b11d29d7";
   var PLATS = {
     netflix: { n: "Netflix", c: "#e50914", p: 259.99, u: "https://www.netflix.com/tr/", id: 8 },
@@ -241,9 +241,18 @@
   function openDet(id) {
     var it = st.cat.concat(st.sres || []).find(function (x) { return x.id === id; });
     if (!it) return;
+    var q = encodeURIComponent(it.t);
+    var LINKS = {
+      netflix: "https://www.netflix.com/search?q=" + q,
+      disney:  "https://www.disneyplus.com/search?q=" + q,
+      prime:   "https://www.primevideo.com/search/ref=atv_nb_sr?phrase=" + q,
+      max:     "https://www.max.com/search?q=" + q,
+      tabii:   "https://www.tabii.com/tr/search?q=" + q
+    };
     var btns = (it.ps || []).map(function (k) {
-      var p = PLATS[k] || { n: "TMDB", u: "https://www.themoviedb.org/" };
-      return '<a class="btn btn-p" target="_blank" rel="noopener" href="' + p.u + '">' + p.n + '\'da İzle →</a>';
+      var p = PLATS[k] || { n: "TMDB", u: "https://www.themoviedb.org/search?query=" + q };
+      var targetUrl = LINKS[k] || p.u;
+      return '<a class="btn btn-p" target="_blank" rel="noopener" href="' + targetUrl + '">' + p.n + '\'da İzle →</a>';
     }).join("");
     document.getElementById("detBody").innerHTML =
       '<div class="mgrid"><div>' + poster(it) + '</div><div style="display:flex;flex-direction:column;gap:10px;">' +
