@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S.A.G.A studio</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0c;
+      --surface-2: #121216;
+      --border: #1e1e24;
+      --text: #f4f4f6;
+      --muted: #8e8e98;
+      --accent: #ffffff;
+      --accent-soft: rgba(255,255,255,0.08);
+      --danger: #ff4d4f;
+      --ok: #30d158;
+      --warn: #ffd60a;
+      --netflix: #e50914;
+      --disney: #113ccf;
+      --prime: #00a8e1;
+      --max: #7b2cbf;
+      --tabii: #00d285;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #000000;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1280px; margin: 0 auto;
+      padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-title { font-weight: 800; letter-spacing: 0.08em; font-size: 16px; }
+    .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.18em; text-transform: uppercase; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent; border: 1px solid transparent;
+      color: var(--muted); padding: 8px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--accent-soft); }
+    .tab-btn.active { color: #000; background: #fff; border-color: #fff; }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); padding: 8px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+    .btn:hover { border-color: #3a3a44; background: #18181d; }
+    .btn-primary { background: #fff; color: #000; border-color: #fff; }
+    .btn-primary:hover { background: #e6e6eb; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Main */
+    main { max-width: 1280px; margin: 0 auto; padding: 24px 20px 64px; }
+    .section-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 16px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .section-head h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .section-head p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    /* Filters */
+    .toolbar {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+      margin-bottom: 16px;
+    }
+    .search-input {
+      flex: 1; min-width: 220px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; font-size: 14px; outline: none;
+    }
+    .search-input:focus { border-color: #555562; }
+    .select {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; outline: none;
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .chip {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.15s;
+    }
+    .chip:hover { color: var(--text); border-color: #3a3a44; }
+    .chip.active { background: #fff; color: #000; border-color: #fff; }
+
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; cursor: pointer;
+      transition: transform 0.18s, border-color 0.18s;
+      display: flex; flex-direction: column;
+    }
+    .card:hover { transform: translateY(-4px); border-color: #3d3d4a; }
+    .poster {
+      position: relative; aspect-ratio: 2 / 3; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 16px;
+      background: #0d0d12;
+    }
+    .poster img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    }
+    .poster-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.18) 55%, rgba(0,0,0,0.45) 100%);
+    }
+    .poster-art {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0.22; pointer-events: none;
+    }
+    .poster-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 2;
+    }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 4px 8px;
+      border-radius: 6px; background: rgba(0,0,0,0.75); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .poster-title-fallback {
+      position: relative; z-index: 2;
+      font-size: 20px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.9);
+    }
+    .card-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-title { font-size: 14px; font-weight: 700; }
+    .card-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+    .card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
+    .card-actions .btn { flex: 1; text-align: center; padding: 6px 8px; font-size: 11px; }
+
+    /* Genre gradients */
+    .g-scifi { background: radial-gradient(circle at 20% 20%, #1d3557, #050508 75%); }
+    .g-action { background: radial-gradient(circle at 80% 15%, #6a040f, #050508 75%); }
+    .g-drama { background: radial-gradient(circle at 30% 25%, #3c096c, #050508 75%); }
+    .g-thriller { background: radial-gradient(circle at 75% 25%, #1b4332, #050508 75%); }
+    .g-anim { background: radial-gradient(circle at 50% 20%, #0077b6, #050508 75%); }
+    .g-fantasy { background: radial-gradient(circle at 40% 20%, #7f4f24, #050508 75%); }
+
+    /* Subscriptions */
+    .sub-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .sub-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .sub-top { display: flex; justify-content: space-between; align-items: center; }
+    .sub-name { font-size: 16px; font-weight: 800; }
+    .sub-price { font-size: 22px; font-weight: 800; }
+    .sub-note { font-size: 12px; color: var(--muted); }
+    .sub-warn {
+      font-size: 11px; color: var(--warn); background: rgba(255,214,10,0.08);
+      border: 1px solid rgba(255,214,10,0.25); padding: 6px 10px; border-radius: 8px;
+    }
+    .summary-bar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 22px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    .summary-val { font-size: 24px; font-weight: 800; }
+    .summary-lbl { font-size: 12px; color: var(--muted); }
+
+    /* Toggle */
+    .toggle {
+      position: relative; width: 42px; height: 24px; display: inline-block;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #26262e;
+      border-radius: 999px; transition: 0.2s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 18px; width: 18px;
+      left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .toggle input:checked + .slider { background: var(--ok); }
+    .toggle input:checked + .slider:before { transform: translateX(18px); }
+
+    /* Player 4K */
+    .player-drop {
+      border: 2px dashed #2e2e38; border-radius: 16px;
+      padding: 40px 20px; text-align: center; background: var(--surface);
+      cursor: pointer; transition: 0.18s; margin-bottom: 18px;
+    }
+    .player-drop:hover, .player-drop.drag { border-color: #fff; background: #101015; }
+    .player-wrap {
+      background: #000; border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden;
+    }
+    .player-wrap video { width: 100%; max-height: 70vh; display: block; background: #000; }
+    .player-bar {
+      padding: 12px 16px; display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; flex-wrap: wrap;
+      background: var(--surface); border-top: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0,0,0,0.86); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #09090b; border: 1px solid #26262f; border-radius: 18px;
+      max-width: 780px; width: 100%; max-height: 92vh; overflow-y: auto;
+      padding: 24px; position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px;
+      background: #17171c; border: 1px solid var(--border);
+      width: 34px; height: 34px; border-radius: 999px; cursor: pointer; font-size: 16px;
+    }
+    .modal-grid { display: grid; grid-template-columns: 200px 1fr; gap: 20px; }
+    @media (max-width: 640px) { .modal-grid { grid-template-columns: 1fr; } }
+    .trailer-box {
+      margin-top: 16px; aspect-ratio: 16 / 9; width: 100%;
+      border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #000;
+    }
+    .trailer-box iframe { width: 100%; height: 100%; border: 0; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border); padding: 26px 20px;
+      color: var(--muted); font-size: 12px; text-align: center;
+    }
+    .empty {
+      grid-column: 1 / -1; text-align: center; padding: 48px 20px;
+      color: var(--muted); background: var(--surface); border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+    .hidden { display: none !important; }
+    .status-msg { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    .status-msg.ok { color: var(--ok); }
+    .status-msg.err { color: var(--danger); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <div class="brand" id="brandHome">
+      <svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-label="S.A.G.A studio logo">
+        <circle cx="32" cy="32" r="28" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="4 2"/>
+        <circle cx="32" cy="32" r="8" stroke="#FFFFFF" stroke-width="2.5"/>
+        <circle cx="32" cy="14" r="4" fill="#FFFFFF"/>
+        <circle cx="32" cy="50" r="4" fill="#FFFFFF"/>
+        <circle cx="14" cy="32" r="4" fill="#FFFFFF"/>
+        <circle cx="50" cy="32" r="4" fill="#FFFFFF"/>
+      </svg>
+      <div>
+        <div class="brand-title">S.A.G.A studio</div>
+        <div class="brand-sub">Unified Cinema Hub</div>
+      </div>
+    </div>
+
+    <div class="tabs" id="navTabs">
+      <button class="tab-btn active" data-tab="explore">Keşfet</button>
+      <button class="tab-btn" data-tab="upcoming">Yakında</button>
+      <button class="tab-btn" data-tab="watchlist">İzleme Listem</button>
+      <button class="tab-btn" data-tab="watched">İzlediklerim</button>
+      <button class="tab-btn" data-tab="subs">Abonelikler</button>
+      <button class="tab-btn" data-tab="player">Oynatıcı 4K</button>
+    </div>
+
+    <div class="nav-actions">
+      <button class="btn" id="randomBtn">🎲 Ne İzlesem?</button>
+      <button class="btn btn-primary" id="apiBtn">API</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Explore -->
+  <section id="tab-explore">
+    <div class="section-head">
+      <div>
+        <h1>Keşfet</h1>
+        <p id="exploreSub">Aktif aboneliklerin tek ekranda. İzlemek için resmi platforma yönlendirilir.</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input class="search-input" id="searchInput" type="text" placeholder="Film veya dizi ara..." />
+      <select class="select" id="sortSelect">
+        <option value="rating">Puana Göre</option>
+        <option value="year">Yıla Göre (Yeni)</option>
+        <option value="title">A - Z</option>
+      </select>
+    </div>
+    <div class="chips" id="genreChips"></div>
+    <div class="grid" id="exploreGrid"></div>
+  </section>
+
+  <!-- Upcoming -->
+  <section id="tab-upcoming" class="hidden">
+    <div class="section-head">
+      <div>
+        <h1>Yakında (2027)</h1>
+        <p>Çıkmak üzere olan yapımlar için hatırlatıcı aç.</p>
+      </div>
+    </div>
+    <div class="grid" id="upcomingGrid"></div>
+  </section>
+
+  <!-- Watchlist -->
+  <section id="tab-watchlist" class="hidden">
+    <div class="section-head">
+      <div>
+        <h1>İzleme Listem</h1>
+        <p>Daha sonra izlemek için kaydettiğin içerikler.</p>
+      </div>
+    </div>
+    <div class="grid" id="watchlistGrid"></div>
+  </section>
+
+  <!-- Watched -->
+  <section id="tab-watched" class="hidden">
+    <div class="section-head">
+      <div>
+        <h1>İzlediklerim</h1>
+        <p>Tamamladığın film ve dizilerin kişisel arşivi.</p>
+      </div>
+    </div>
+    <div class="grid" id="watchedGrid"></div>
+  </section>
+
+  <!-- Subscriptions -->
+  <section id="tab-subs" class="hidden">
+    <div class="section-head">
+      <div>
+        <h1>Abonelikler</h1>
+        <p>Aralık 2026 güncel TR fiyatları. Aktif ettiğin platformlar Keşfet'te görünür.</p>
+      </div>
+    </div>
+    <div class="sub-grid" id="subsGrid"></div>
+    <div class="summary-bar">
+      <div>
+        <div class="summary-lbl">Aylık Toplam</div>
+        <div class="summary-val" id="subMonthlyTotal">0 TL</div>
+      </div>
+      <div>
+        <div class="summary-lbl">Yıllık Tahmini</div>
+        <div class="summary-val" id="subYearlyTotal">0 TL</div>
+      </div>
+      <div>
+        <div class="summary-lbl">Aktif Platform</div>
+        <div class="summary-val" id="subActiveCount">0</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Player 4K -->
+  <section id="tab-player" class="hidden">
+    <div class="section-head">
+      <div>
+        <h1>Oynatıcı 4K</h1>
+        <p>Bilgisayarındaki yasal MP4/WebM/MOV/MKV dosyalarını doğrudan cihazında oynat. Dosyalar hiçbir sunucuya yüklenmez.</p>
+      </div>
+    </div>
+    <input type="file" id="videoFileInput" accept="video/*" class="hidden" />
+    <div class="player-drop" id="playerDrop">
+      <div style="font-size:28px;margin-bottom:8px;">🎬</div>
+      <div style="font-weight:700;margin-bottom:4px;">Video dosyasını sürükleyip bırak veya seç</div>
+      <div style="font-size:12px;color:var(--muted);">4K UHD, 2K QHD ve 1080p donanım hızlandırmalı yerel oynatma</div>
+    </div>
+    <div class="player-wrap hidden" id="playerWrap">
+      <video id="localVideo" controls playsinline></video>
+      <div class="player-bar">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="badge" id="videoResBadge">Çözünürlük bekleniyor...</span>
+          <span style="font-size:13px;color:var(--muted);" id="videoNameText"></span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select class="select" id="speedSelect" style="padding:6px 8px;">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+          </select>
+          <button class="btn btn-sm" id="changeVideoBtn">Değiştir</button>
+          <button class="btn btn-sm" id="closeVideoBtn">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  S.A.G.A studio &mdash; Tüm içerikler ilgili resmi platformlarda yayınlanır.
+</footer>
+
+<!-- Detail Modal -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <button class="modal-close" id="detailClose">✕</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- API Modal -->
+<div class="modal-backdrop" id="apiModal">
+  <div class="modal" style="max-width:520px;">
+    <button class="modal-close" id="apiClose">✕</button>
+    <h2 style="font-size:20px;margin-bottom:8px;">TMDB API & Veri Kaynağı</h2>
+    <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px;">
+      Ücretsiz TMDB v3 API anahtarını girerek gerçek film afişlerini ve Türkiye platform kataloğunu (<code>watch_region=TR</code>) canlı senkronize edebilirsin.
+    </p>
+    <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px;">TMDB API Key (v3)</label>
+    <input class="search-input" style="width:100%;margin-bottom:12px;" id="tmdbKeyInput" type="text" placeholder="Örn: 1234567890abcdef..." />
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:16px;cursor:pointer;">
+      <input type="checkbox" id="syncTrCheck" checked />
+      <span>Türkiye Platform Senkronizasyonu (Netflix, Disney+, Prime, Max)</span>
+    </label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="syncBtn">Kaydet ve Senkronize Et</button>
+      <button class="btn" id="resetCatalogBtn">Varsayılan Kataloğa Dön</button>
+    </div>
+    <div class="status-msg" id="apiStatus"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = "saga_studio_state_v1";
+
+  var PLATFORMS = {
+    netflix: { name: "Netflix", color: "#e50914", price: 199.99, url: "https://www.netflix.com/tr/", providerId: 8, note: "Standart Plan (Aralık 2026)" },
+    disney: { name: "Disney+", color: "#113ccf", price: 164.90, url: "https://www.disneyplus.com/tr-tr", providerId: 337, note: "Aylık Plan (Aralık 2026)" },
+    prime: { name: "Prime Video", color: "#00a8e1", price: 49.90, url: "https://www.primevideo.com/", providerId: 119, note: "Aylık Plan", warn: "8 Ocak 2027 itibarıyla fiyat geçişi planlanıyor." },
+    max: { name: "HBO Max", color: "#7b2cbf", price: 199.00, url: "https://www.max.com/", providerId: 1899, note: "Standart Plan" },
+    tabii: { name: "tabii", color: "#00d285", price: 99.00, url: "https://www.tabii.com/", providerId: null, note: "Premium Plan (TMDB TR provider ID manuel eşleşir)" }
+  };
+
+  var DEFAULT_CATALOG = [
+    { id: "m1", title: "Dune: Çöl Gezegeni", year: 2021, rating: 8.0, genre: "Bilim Kurgu", gClass: "g-scifi", platform: "max", overview: "Arrakis'in tehlikeli çöllerinde geçen epik bir güç ve hayatta kalma mücadelesi.", trailerId: "n9xhJrPXop4", url: "https://www.max.com/" },
+    { id: "m2", title: "Arcane", year: 2024, rating: 9.0, genre: "Animasyon", gClass: "g-anim", platform: "netflix", overview: "Piltover ve Zaun'un karanlık dengesinde iki kız kardeşin kesişen kaderleri.", trailerId: "fXmAurh012s", url: "https://www.netflix.com/tr/" },
+    { id: "m3", title: "The Batman", year: 2022, rating: 7.8, genre: "Aksiyon", gClass: "g-action", platform: "max", overview: "Gotham'ın yozlaşmış derinliklerinde Riddler'ın izini süren genç Bruce Wayne.", trailerId: "mqqft2x_Aa4", url: "https://www.max.com/" },
+    { id: "m4", title: "Interstellar", year: 2014, rating: 8.7, genre: "Bilim Kurgu", gClass: "g-scifi", platform: "netflix", overview: "İnsanlığın geleceği için solucan deliğinden geçen cesur bir keşif ekibi.", trailerId: "zSWdZVtXT7E", url: "https://www.netflix.com/tr/" },
+    { id: "m5", title: "The Boys", year: 2024, rating: 8.7, genre: "Aksiyon", gClass: "g-action", platform: "prime", overview: "Süper kahramanların karanlık ve kurumsal yüzüne karşı savaşan bir grup kanun kaçağı.", trailerId: "M1bhOaLV4FU", url: "https://www.primevideo.com/" },
+    { id: "m6", title: "Shōgun", year: 2024, rating: 8.6, genre: "Dram", gClass: "g-drama", platform: "disney", overview: "17. yüzyıl Japonya'sında siyasi entrikalar ve samuray onuru arasında bir hayatta kalma hikayesi.", trailerId: "yAN5uspO_hk", url: "https://www.disneyplus.com/tr-tr" },
+    { id: "m7", title: "Fallout", year: 2024, rating: 8.4, genre: "Bilim Kurgu", gClass: "g-scifi", platform: "prime", overview: "Nükleer kıyametten 200 yıl sonra sığınaktan çıkanların çorak topraklardaki yolculuğu.", trailerId: "V-mugKDQDlg", url: "https://www.primevideo.com/" },
+    { id: "m8", title: "Gassal", year: 2024, rating: 8.3, genre: "Dram", gClass: "g-drama", platform: "tabii", overview: "Ölümle yüzleşen bir gassalın hayatı sorgulatan trajikomik yolculuğu.", trailerId: "", url: "https://www.tabii.com/" },
+    { id: "m9", title: "Oppenheimer", year: 2023, rating: 8.3, genre: "Dram", gClass: "g-drama", platform: "prime", overview: "Modern dünyayı değiştiren fizikçi J. Robert Oppenheimer'ın hikayesi.", trailerId: "uYPbbksJxIg", url: "https://www.primevideo.com/" },
+    { id: "m10", title: "Andor", year: 2025, rating: 8.4, genre: "Bilim Kurgu", gClass: "g-scifi", platform: "disney", overview: "İmparatorluğa karşı isyanın nasıl doğduğunu anlatan karanlık ve olgun Star Wars hikayesi.", trailerId: "cKOegEuCcfw", url: "https://www.disneyplus.com/tr-tr" },
+    { id: "m11", title: "Severance", year: 2025, rating: 8.7, genre: "Gerilim", gClass: "g-thriller", platform: "max", overview: "İş ve özel anıları cerrahi olarak birbirinden ayrılmış çalışanların gizemli dünyası.", trailerId: "xEQP4VVuyrY", url: "https://www.max.com/" },
+    { id: "m12", title: "The Witcher", year: 2023, rating: 8.0, genre: "Fantastik", gClass: "g-fantasy", platform: "netflix", overview: "Rivyalı Geralt'ın canavarlar ve kaderle dolu karanlık fantastik serüveni.", trailerId: "ndl1W4ltcmg", url: "https://www.netflix.com/tr/" }
+  ];
+
+  var UPCOMING = [
+    { id: "u1", title: "Avatar: Fire and Ash", date: "2027", genre: "Bilim Kurgu", gClass: "g-scifi", platform: "disney", overview: "Pandora'nın yeni kabileleriyle geçen epik devam filmi." },
+    { id: "u2", title: "Avengers: Doomsday", date: "2027", genre: "Aksiyon", gClass: "g-action", platform: "disney", overview: "Çoklu evrenin kaderini belirleyecek büyük karşılaşma." },
+    { id: "u3", title: "The Batman: Part II", date: "2027", genre: "Gerilim", gClass: "g-thriller", platform: "max", overview: "Gotham'da karanlık dedektiflik hikayesinin devamı." },
+    { id: "u4", title: "Dune: Messiah", date: "2027", genre: "Bilim Kurgu", gClass: "g-scifi", platform: "max", overview: "Paul Atreides'in imparatorluk sonrası çalkantılı dönemi." }
+  ];
+
+  var state = {
+    tab: "explore",
+    genre: "Tümü",
+    search: "",
+    sort: "rating",
+    subs: { netflix: true, disney: true, prime: true, max: true, tabii: true },
+    watchlist: [],
+    watched: [],
+    reminders: [],
+    tmdbKey: "",
+    catalog: DEFAULT_CATALOG.slice()
+  };
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed.subs) state.subs = parsed.subs;
+        if (Array.isArray(parsed.watchlist)) state.watchlist = parsed.watchlist;
+        if (Array.isArray(parsed.watched)) state.watched = parsed.watched;
+        if (Array.isArray(parsed.reminders)) state.reminders = parsed.reminders;
+        if (typeof parsed.tmdbKey === "string") state.tmdbKey = parsed.tmdbKey;
+        if (Array.isArray(parsed.catalog) && parsed.catalog.length > 0) state.catalog = parsed.catalog;
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        subs: state.subs,
+        watchlist: state.watchlist,
+        watched: state.watched,
+        reminders: state.reminders,
+        tmdbKey: state.tmdbKey,
+        catalog: state.catalog
+      }));
+    } catch (e) {}
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function toggleArray(arr, id) {
+    var idx = arr.indexOf(id);
+    if (idx === -1) arr.push(id);
+    else arr.splice(idx, 1);
+  }
+
+  function posterHtml(item) {
+    var p = PLATFORMS[item.platform] || { name: "Platform", color: "#555" };
+    var artSvg = '<svg width="96" height="96" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="24" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4"/><polygon points="27,22 45,32 27,42" stroke="#fff" stroke-width="1.5" fill="none"/></svg>';
+    var img = item.posterUrl ? '<img src="' + esc(item.posterUrl) + '" alt="' + esc(item.title) + '" loading="lazy" />' : '';
+    var titleFallback = item.posterUrl ? '' : '<div class="poster-title-fallback">' + esc(item.title) + '</div>';
+    var topRight = item.rating ? ('★ ' + Number(item.rating).toFixed(1)) : esc(item.date || "2027");
+    return (
+      '<div class="poster ' + esc(item.gClass || "g-scifi") + '">' +
+        img +
+        '<div class="poster-art">' + artSvg + '</div>' +
+        '<div class="poster-overlay"></div>' +
+        '<div class="poster-top">' +
+          '<span class="badge" style="border-color:' + esc(p.color) + ';">' + esc(p.name) + '</span>' +
+          '<span class="badge">' + topRight + '</span>' +
+        '</div>' +
+        titleFallback +
+      '</div>'
+    );
+  }
+
+  function cardHtml(item, isUpcoming) {
+    var inList = state.watchlist.indexOf(item.id) !== -1;
+    var isDone = state.watched.indexOf(item.id) !== -1;
+    var hasRem = state.reminders.indexOf(item.id) !== -1;
+    var actions = isUpcoming
+      ? '<button class="btn ' + (hasRem ? 'btn-primary' : '') + '" data-rem="' + esc(item.id) + '">' + (hasRem ? '✓ Hatırlatıcı Açık' : '🔔 Hatırlat') + '</button>'
+      : '<button class="btn ' + (inList ? 'btn-primary' : '') + '" data-wl="' + esc(item.id) + '">' + (inList ? '✓ Listede' : '+ Listem') + '</button>' +
+        '<button class="btn ' + (isDone ? 'btn-primary' : '') + '" data-wd="' + esc(item.id) + '">' + (isDone ? '✓ İzlendi' : 'İzledim') + '</button>';
+
+    return (
+      '<article class="card" data-open="' + esc(item.id) + '">' +
+        posterHtml(item) +
+        '<div class="card-body">' +
+          '<div class="card-title">' + esc(item.title) + '</div>' +
+          '<div class="card-meta"><span>' + esc(item.genre) + '</span><span>' + esc(item.year || item.date || "") + '</span></div>' +
+          '<div class="card-actions">' + actions + '</div>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function renderGenres() {
+    var genres = ["Tümü"];
+    state.catalog.forEach(function (i) {
+      if (i.genre && genres.indexOf(i.genre) === -1) genres.push(i.genre);
+    });
+    var el = document.getElementById("genreChips");
+    el.innerHTML = genres.map(function (g) {
+      return '<button class="chip ' + (state.genre === g ? 'active' : '') + '" data-genre="' + esc(g) + '">' + esc(g) + '</button>';
+    }).join("");
+  }
+
+  function getFilteredExplore() {
+    var q = state.search.trim().toLowerCase();
+    var list = state.catalog.filter(function (i) {
+      if (!state.subs[i.platform]) return false;
+      if (state.genre !== "Tümü" && i.genre !== state.genre) return false;
+      if (q && i.title.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    list.sort(function (a, b) {
+      if (state.sort === "year") return (b.year || 0) - (a.year || 0);
+      if (state.sort === "title") return a.title.localeCompare(b.title, "tr");
+      return (b.rating || 0) - (a.rating || 0);
+    });
+    return list;
+  }
+
+  function renderExplore() {
+    renderGenres();
+    var list = getFilteredExplore();
+    var grid = document.getElementById("exploreGrid");
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="empty">Bu filtrelerle eşleşen içerik bulunamadı. Aboneliklerini veya arama kelimeni kontrol et.</div>';
+      return;
+    }
+    grid.innerHTML = list.map(function (i) { return cardHtml(i, false); }).join("");
+  }
+
+  function renderUpcoming() {
+    document.getElementById("upcomingGrid").innerHTML = UPCOMING.map(function (i) { return cardHtml(i, true); }).join("");
+  }
+
+  function renderWatchlist() {
+    var list = state.catalog.filter(function (i) { return state.watchlist.indexOf(i.id) !== -1; });
+    var grid = document.getElementById("watchlistGrid");
+    grid.innerHTML = list.length ? list.map(function (i) { return cardHtml(i, false); }).join("") : '<div class="empty">İzleme listen henüz boş. Keşfet\'ten içerik ekleyebilirsin.</div>';
+  }
+
+  function renderWatched() {
+    var list = state.catalog.filter(function (i) { return state.watched.indexOf(i.id) !== -1; });
+    var grid = document.getElementById("watchedGrid");
+    grid.innerHTML = list.length ? list.map(function (i) { return cardHtml(i, false); }).join("") : '<div class="empty">Henüz izlediğin bir yapım işaretlemedin.</div>';
+  }
+
+  function renderSubs() {
+    var keys = Object.keys(PLATFORMS);
+    var monthly = 0, activeCount = 0;
+    var html = keys.map(function (k) {
+      var p = PLATFORMS[k];
+      var on = !!state.subs[k];
+      if (on) { monthly += p.price; activeCount++; }
+      return (
+        '<div class="sub-card" style="border-color:' + (on ? p.color : 'var(--border)') + ';">' +
+          '<div class="sub-top">' +
+            '<div class="sub-name">' + esc(p.name) + '</div>' +
+            '<label class="toggle"><input type="checkbox" data-sub="' + esc(k) + '" ' + (on ? 'checked' : '') + '/><span class="slider"></span></label>' +
+          '</div>' +
+          '<div class="sub-price">' + p.price.toFixed(2).replace(".", ",") + ' TL <span style="font-size:12px;color:var(--muted);font-weight:500;">/ ay</span></div>' +
+          '<div class="sub-note">' + esc(p.note) + '</div>' +
+          (p.warn ? '<div class="sub-warn">⚠️ ' + esc(p.warn) + '</div>' : '') +
+        '</div>'
+      );
+    }).join("");
+    document.getElementById("subsGrid").innerHTML = html;
+    document.getElementById("subMonthlyTotal").textContent = monthly.toFixed(2).replace(".", ",") + " TL";
+    document.getElementById("subYearlyTotal").textContent = (monthly * 12).toFixed(2).replace(".", ",") + " TL";
+    document.getElementById("subActiveCount").textContent = String(activeCount);
+  }
+
+  function renderAll() {
+    renderExplore();
+    renderUpcoming();
+    renderWatchlist();
+    renderWatched();
+    renderSubs();
+  }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    var btns = document.querySelectorAll(".tab-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tab);
+    }
+    var secs = ["explore", "upcoming", "watchlist", "watched", "subs", "player"];
+    for (var j = 0; j < secs.length; j++) {
+      document.getElementById("tab-" + secs[j]).classList.toggle("hidden", secs[j] !== tab);
+    }
+  }
+
+  function openDetail(id) {
+    var item = state.catalog.concat(UPCOMING).find(function (x) { return x.id === id; });
+    if (!item) return;
+    var p = PLATFORMS[item.platform] || { name: "Resmi Platform", url: "#" };
+    var watchUrl = item.url || p.url;
+    var inList = state.watchlist.indexOf(item.id) !== -1;
+    var isDone = state.watched.indexOf(item.id) !== -1;
+
+    var html =
+      '<div class="modal-grid">' +
+        '<div>' + posterHtml(item) + '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:12px;">' +
+          '<h2 style="font-size:24px;font-weight:800;">' + esc(item.title) + '</h2>' +
+          '<div style="font-size:13px;color:var(--muted);">' + esc(item.genre) + ' · ' + esc(item.year || item.date || "") + (item.rating ? (' · ★ ' + Number(item.rating).toFixed(1)) : '') + '</div>' +
+          '<p style="font-size:14px;line-height:1.6;color:#d4d4dc;">' + esc(item.overview || "Özet bilgisi mevcut değil.") + '</p>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">' +
+            '<a class="btn btn-primary" href="' + esc(watchUrl) + '" target="_blank" rel="noopener">' + esc(p.name) + '\'da İzle →</a>' +
+            '<button class="btn" id="modalTrailerBtn">▶ Fragmanı İzle</button>' +
+            '<button class="btn" id="modalWlBtn">' + (inList ? '✓ Listede' : '+ Listem') + '</button>' +
+            '<button class="btn" id="modalWdBtn">' + (isDone ? '✓ İzlendi' : 'İzledim') + '</button>' +
+          '</div>' +
+          '<div id="modalTrailerWrap"></div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById("detailContent").innerHTML = html;
+    document.getElementById("detailModal").classList.add("open");
+
+    document.getElementById("modalWlBtn").onclick = function () {
+      toggleArray(state.watchlist, item.id); saveState(); renderAll(); openDetail(item.id);
+    };
+    document.getElementById("modalWdBtn").onclick = function () {
+      toggleArray(state.watched, item.id); saveState(); renderAll(); openDetail(item.id);
+    };
+    document.getElementById("modalTrailerBtn").onclick = function () {
+      var wrap = document.getElementById("modalTrailerWrap");
+      if (wrap.innerHTML) { wrap.innerHTML = ""; this.textContent = "▶ Fragmanı İzle"; return; }
+      var src = item.trailerId
+        ? ("https://www.youtube.com/embed/" + encodeURIComponent(item.trailerId) + "?autoplay=1&rel=0")
+        : ("https://www.youtube.com/embed?listType=search&list=" + encodeURIComponent(item.title + " official trailer"));
+      wrap.innerHTML = '<div class="trailer-box"><iframe src="' + src + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+      this.textContent = "Fragmanı Gizle";
+    };
+  }
+
+  function closeDetail() {
+    document.getElementById("detailModal").classList.remove("open");
+    document.getElementById("detailContent").innerHTML = "";
+  }
+
+  function syncTMDB() {
+    var key = document.getElementById("tmdbKeyInput").value.trim();
+    var status = document.getElementById("apiStatus");
+    if (!key) {
+      status.className = "status-msg err";
+      status.textContent = "Lütfen geçerli bir TMDB v3 API anahtarı gir.";
+      return;
+    }
+    state.tmdbKey = key;
+    saveState();
+    status.className = "status-msg";
+    status.textContent = "Türkiye kataloğu ve gerçek afişler senkronize ediliyor...";
+
+    var activeKeys = Object.keys(PLATFORMS).filter(function (k) {
+      return state.subs[k] && PLATFORMS[k].providerId;
+    });
+    var syncTr = document.getElementById("syncTrCheck").checked;
+    var base = "https://api.themoviedb.org/3/discover/movie";
+    var promises = (syncTr && activeKeys.length > 0 ? activeKeys : ["netflix"]).map(function (k) {
+      var p = PLATFORMS[k];
+      var url = base + "?api_key=" + encodeURIComponent(key) + "&language=tr-TR&sort_by=popularity.desc&watch_region=TR" + (syncTr && p.providerId ? ("&with_watch_providers=" + p.providerId) : "");
+      return fetch(url).then(function (res) {
+        if (!res.ok) throw new Error(res.status === 401 ? "Geçersiz API anahtarı (401)." : ("HTTP " + res.status));
+        return res.json();
+      }).then(function (data) {
+        return (data.results || []).slice(0, 8).map(function (m) {
+          return {
+            id: "tmdb_" + k + "_" + m.id,
+            title: m.title || m.original_title || "Adsız",
+            year: m.release_date ? Number(m.release_date.slice(0, 4)) : 2026,
+            rating: m.vote_average || 0,
+            genre: "Sinema",
+            gClass: "g-scifi",
+            platform: k,
+            overview: m.overview || "Türkçe özet henüz eklenmemiş.",
+            posterUrl: m.poster_path ? ("https://image.tmdb.org/t/p/w500" + m.poster_path) : "",
+            url: p.url
+          };
+        });
+      });
+    });
+
+    Promise.all(promises).then(function (chunks) {
+      var merged = [];
+      chunks.forEach(function (c) { merged = merged.concat(c); });
+      if (merged.length > 0) {
+        state.catalog = merged;
+        saveState();
+        renderAll();
+        status.className = "status-msg ok";
+        status.textContent = "Senkronizasyon tamamlandı! " + merged.length + " gerçek içerik ve afiş yüklendi.";
+      } else {
+        status.className = "status-msg err";
+        status.textContent = "Seçili platformlar için içerik bulunamadı.";
+      }
+    }).catch(function (err) {
+      status.className = "status-msg err";
+      status.textContent = "Hata: " + err.message;
+    });
+  }
+
+  function initPlayer() {
+    var input = document.getElementById("videoFileInput");
+    var drop = document.getElementById("playerDrop");
+    var wrap = document.getElementById("playerWrap");
+    var video = document.getElementById("localVideo");
+    var badge = document.getElementById("videoResBadge");
+    var nameText = document.getElementById("videoNameText");
+    var currentUrl = null;
+
+    function loadFile(file) {
+      if (!file) return;
+      if (currentUrl) URL.revokeObjectURL(currentUrl);
+      currentUrl = URL.createObjectURL(file);
+      video.src = currentUrl;
+      nameText.textContent = file.name;
+      drop.classList.add("hidden");
+      wrap.classList.remove("hidden");
+      badge.textContent = "Yükleniyor...";
+      video.onloadedmetadata = function () {
+        var w = video.videoWidth, h = video.videoHeight;
+        var label = w >= 3840 ? "4K UHD" : w >= 2560 ? "2K QHD" : w >= 1920 ? "1080p Full HD" : "HD/SD";
+        badge.textContent = label + " · " + w + "×" + h;
+      };
+    }
+
+    drop.onclick = function () { input.click(); };
+    document.getElementById("changeVideoBtn").onclick = function () { input.click(); };
+    document.getElementById("closeVideoBtn").onclick = function () {
+      video.pause();
+      if (currentUrl) URL.revokeObjectURL(currentUrl);
+      video.src = "";
+      wrap.classList.add("hidden");
+      drop.classList.remove("hidden");
+    };
+    input.onchange = function () { if (this.files && this.files[0]) loadFile(this.files[0]); };
+    document.getElementById("speedSelect").onchange = function () { video.playbackRate = Number(this.value) || 1; };
+
+    drop.ondragover = function (e) { e.preventDefault(); drop.classList.add("drag"); };
+    drop.ondragleave = function () { drop.classList.remove("drag"); };
+    drop.ondrop = function (e) {
+      e.preventDefault(); drop.classList.remove("drag");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    loadState();
+    document.getElementById("tmdbKeyInput").value = state.tmdbKey || "";
+    renderAll();
+    initPlayer();
+
+    document.getElementById("brandHome").onclick = function () { switchTab("explore"); };
+    document.getElementById("navTabs").onclick = function (e) {
+      var btn = e.target.closest(".tab-btn");
+      if (btn) switchTab(btn.getAttribute("data-tab"));
+    };
+    document.getElementById("searchInput").oninput = function () { state.search = this.value; renderExplore(); };
+    document.getElementById("sortSelect").onchange = function () { state.sort = this.value; renderExplore(); };
+    document.getElementById("genreChips").onclick = function (e) {
+      var chip = e.target.closest(".chip");
+      if (chip) { state.genre = chip.getAttribute("data-genre"); renderExplore(); }
+    };
+
+    document.body.addEventListener("click", function (e) {
+      var wl = e.target.closest("[data-wl]");
+      if (wl) { e.stopPropagation(); toggleArray(state.watchlist, wl.getAttribute("data-wl")); saveState(); renderAll(); return; }
+      var wd = e.target.closest("[data-wd]");
+      if (wd) { e.stopPropagation(); toggleArray(state.watched, wd.getAttribute("data-wd")); saveState(); renderAll(); return; }
+      var rem = e.target.closest("[data-rem]");
+      if (rem) { e.stopPropagation(); toggleArray(state.reminders, rem.getAttribute("data-rem")); saveState(); renderAll(); return; }
+      var open = e.target.closest("[data-open]");
+      if (open) { openDetail(open.getAttribute("data-open")); }
+    });
+
+    document.getElementById("subsGrid").onchange = function (e) {
+      var sub = e.target.getAttribute("data-sub");
+      if (sub) { state.subs[sub] = e.target.checked; saveState(); renderAll(); }
+    };
+
+    document.getElementById("randomBtn").onclick = function () {
+      var pool = getFilteredExplore();
+      if (!pool.length) return;
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      openDetail(pick.id);
+    };
+
+    document.getElementById("detailClose").onclick = closeDetail;
+    document.getElementById("detailModal").onclick = function (e) { if (e.target === this) closeDetail(); };
+
+    document.getElementById("apiBtn").onclick = function () { document.getElementById("apiModal").classList.add("open"); };
+    document.getElementById("apiClose").onclick = function () { document.getElementById("apiModal").classList.remove("open"); };
+    document.getElementById("apiModal").onclick = function (e) { if (e.target === this) this.classList.remove("open"); };
+    document.getElementById("syncBtn").onclick = syncTMDB;
+    document.getElementById("resetCatalogBtn").onclick = function () {
+      state.catalog = DEFAULT_CATALOG.slice();
+      saveState();
+      renderAll();
+      var st = document.getElementById("apiStatus");
+      st.className = "status-msg ok";
+      st.textContent = "Varsayılan katalog geri yüklendi.";
+    };
+  });
+})();
+</script>
+</body>
+</html>
